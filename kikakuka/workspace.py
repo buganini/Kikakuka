@@ -437,6 +437,7 @@ class WorkspaceUI(PUIView):
                                 Spacer()
                     else:
                         Spacer()
+                    Spacer()
 
     def editDescription(self):
         if "description" in self.state.focus:
