@@ -1,4 +1,4 @@
-# Next:
+# 8.4.1:
 * Source and packaging
     * Require kicad-python 0.9.3 or later in the 0.9 release series for Kikakuka and the KiCad plugin
     * Require kicad-python 0.9.2 or later in the 0.9 release series for the FreekiCAD workbench, matching the version FreeCAD's add-on constraints currently allow

@@ -2,7 +2,7 @@ import os
 import sys
 from . import sexpr
 
-VERSION = "8.4"
+VERSION = "8.4.1"
 
 WORKSPACE_SUFFIX = ".kkkk"
 PNL_SUFFIX = ".kkkk_fab"
