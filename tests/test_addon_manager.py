@@ -529,7 +529,7 @@ class AddonManagerTest(unittest.TestCase):
         self.assertEqual(
             dependency_specs(package_xml),
             [
-                "kicad-python>=0.9.3,<0.10.0",
+                "kicad-python>=0.9.2,<0.10.0",
                 "shapely>=2.0.7",
                 "psutil>=7.2.2",
             ],
