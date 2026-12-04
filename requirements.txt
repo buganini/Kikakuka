@@ -8,5 +8,5 @@ psutil>=7.2.2
 pywin32; platform_system == "Windows"
 pygit2
 parsimonious
-kicad-python>=0.8,<0.9
+kicad-python>=0.9.3,<0.10
 openpyxl>=3.1

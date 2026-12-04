@@ -194,7 +194,7 @@ Drag inside the PCB for moving selected tab, drag outside the PCB for changing t
 
 # FreekiCAD (FreeCAD Addon)
 Requires **FreeCAD 1.0** or later, **KiCad 9.0** or later,
-`psutil>=7.2.2`, `kicad-python>=0.8,<0.9`, and `shapely>=2.0.7`. FreeCAD Addon
+`psutil>=7.2.2`, `kicad-python>=0.9.3,<0.10`, and `shapely>=2.0.7`. FreeCAD Addon
 Manager may not automatically install packages where its allowed-package list
 excludes them; install them manually inside FreeCAD if necessary. Installing
 FreekiCAD from Kikakuka's Integration tab installs all three Python packages.

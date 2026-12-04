@@ -116,7 +116,7 @@ running Kikakuka from source, generate the packages with
 Add-ons tab.
 
 FreekiCAD requires FreeCAD 1.0 or later, KiCad 9.0 or later, `psutil>=7.2.2`,
-`kicad-python>=0.8,<0.9`, and `shapely>=2.0.7`. FreeCAD Addon Manager may not
+`kicad-python>=0.9.3,<0.10`, and `shapely>=2.0.7`. FreeCAD Addon Manager may not
 automatically install packages where its allowed-package list excludes them;
 install them manually inside FreeCAD if necessary.
 
@@ -131,7 +131,7 @@ For a fully manual installation:
    finish, then prints its output:
 
    ```python
-   import subprocess,os,sys; print(subprocess.run([os.path.join(os.path.dirname(sys.executable),"python"),"-m","pip","install","kicad-python>=0.8,<0.9","shapely>=2.0.7","psutil>=7.2.2"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True).stdout)
+   import subprocess,os,sys; print(subprocess.run([os.path.join(os.path.dirname(sys.executable),"python"),"-m","pip","install","kicad-python>=0.9.3,<0.10","shapely>=2.0.7","psutil>=7.2.2"],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True).stdout)
    ```
 
 ## Headless STEP and STL Export

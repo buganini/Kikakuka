@@ -138,7 +138,7 @@ class KiCad10Compatibility(KiCadCompatibility):
     """Compatibility behavior validated against KiCad 10 / kicad-python 0.8."""
 
     major = 10
-    kicad_python_requirement = "kicad-python>=0.8,<0.9"
+    kicad_python_requirement = "kicad-python>=0.9.3,<0.10"
     library_fields = ("name", "type", "uri", "options", "descr")
 
     def empty_footprint_library_table(self) -> str:

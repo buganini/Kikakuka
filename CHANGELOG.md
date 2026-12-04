@@ -1,3 +1,7 @@
+# Next:
+* Source and packaging
+    * Require kicad-python 0.9.3 or later in the 0.9 release series for Kikakuka, the FreekiCAD workbench, and the KiCad plugin
+
 # 8.4:
 * CADhoc
     * Rename the shared Instance Manager coordination library to CADhoc and add dedicated icon assets and Python API documentation
