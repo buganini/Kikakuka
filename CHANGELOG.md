@@ -1,4 +1,4 @@
-# Next:
+# 8.4:
 * CADhoc
     * Rename the shared Instance Manager coordination library to CADhoc and add dedicated icon assets and Python API documentation
     * Add a confirmation-protected **Close All FreeCAD/KiCad** action for same-user KiCad and FreeCAD GUI instances
