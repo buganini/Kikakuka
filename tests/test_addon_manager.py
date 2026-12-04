@@ -509,6 +509,86 @@ class AddonManagerTest(unittest.TestCase):
                     archive.read("package/module.py"), b"VALUE = 1\n"
                 )
 
+    def test_addon_archive_follows_git_text_placeholder(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            source = root / "source"
+            source.mkdir()
+            (source / "module.py").write_text("VALUE = 1\n")
+            placeholder = root / "linked"
+            placeholder.write_text("source")
+            output = root / "addon.zip"
+
+            with mock.patch.object(
+                build_addon_archives, "_git_symlinks",
+                return_value={placeholder: "source"},
+            ):
+                build_addon_archives._build_archive(
+                    output, [(placeholder, Path("package"))],
+                )
+
+            with zipfile.ZipFile(output) as archive:
+                self.assertEqual(
+                    archive.read("package/module.py"), b"VALUE = 1\n"
+                )
+
+    def test_addon_archive_uses_materialized_links_as_is(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "target.py").write_text("VALUE = 1\n")
+            materialized_file = root / "copy.py"
+            materialized_file.write_text("VALUE = 1\n")
+            materialized_dir = root / "package"
+            materialized_dir.mkdir()
+            (materialized_dir / "module.py").write_text("VALUE = 2\n")
+            links = {
+                materialized_file: "target.py",
+                materialized_dir: "elsewhere",
+            }
+            output = root / "addon.zip"
+
+            with mock.patch.object(
+                build_addon_archives, "_git_symlinks", return_value=links,
+            ):
+                build_addon_archives._build_archive(
+                    output,
+                    [(materialized_file, Path("copy.py")),
+                     (materialized_dir, Path("package"))],
+                )
+                unresolved = build_addon_archives.unresolved_link_placeholders()
+
+            with zipfile.ZipFile(output) as archive:
+                self.assertEqual(archive.read("copy.py"), b"VALUE = 1\n")
+                self.assertEqual(archive.read("package/module.py"), b"VALUE = 2\n")
+            self.assertEqual(unresolved, [])
+
+    def test_unresolved_link_placeholders_lists_text_stand_ins(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            (root / "target.py").write_text("VALUE = 1\n")
+            placeholder = root / "link.py"
+            placeholder.write_text("target.py")
+            materialized = root / "copy.py"
+            materialized.write_text("VALUE = 1\n")
+
+            with mock.patch.object(
+                build_addon_archives, "_git_symlinks",
+                return_value={placeholder: "target.py",
+                              materialized: "target.py"},
+            ):
+                self.assertEqual(
+                    build_addon_archives.unresolved_link_placeholders(),
+                    [placeholder],
+                )
+
+    def test_git_symlinks_reads_targets_from_index(self):
+        links = build_addon_archives._git_symlinks()
+
+        self.assertEqual(
+            links[build_addon_archives.ROOT / "cadhoc/kicad_compat.py"],
+            "../kikakuka/kicad_compat.py",
+        )
+
     def test_required_freecad_dependencies_include_version_constraints(self):
         xml = b"""<package xmlns="https://wiki.freecad.org/Package_Metadata">
           <depend type="python" version_gte="7.2.2">psutil</depend>

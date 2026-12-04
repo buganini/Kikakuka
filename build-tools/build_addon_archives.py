@@ -14,32 +14,76 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _git_symlinks() -> set[Path]:
-    """Identify path-text placeholders without guessing from file contents."""
+def _git_symlinks() -> dict[Path, str]:
+    """Map Git-tracked symlinks to the targets recorded in the index."""
     if not (ROOT / ".git").exists():
-        return set()
+        return {}
+    git = ["git", "-c", f"safe.directory={ROOT.as_posix()}"]
     result = subprocess.run(
-        ["git", "-c", f"safe.directory={ROOT.as_posix()}", "ls-files", "--stage", "-z"],
+        [*git, "ls-files", "--stage", "-z"],
         cwd=ROOT, check=True, stdout=subprocess.PIPE,
     )
-    links = set()
+    entries = []
     for record in result.stdout.split(b"\0"):
         if record:
             metadata, name = record.split(b"\t", 1)
-            if metadata.split()[0] == b"120000":
-                links.add(ROOT / name.decode("utf-8"))
+            mode, blob, _ = metadata.split()
+            if mode == b"120000":
+                entries.append((ROOT / name.decode("utf-8"), blob))
+    if not entries:
+        return {}
+    blobs = subprocess.run(
+        [*git, "cat-file", "--batch"],
+        cwd=ROOT, check=True, stdout=subprocess.PIPE,
+        input=b"".join(blob + b"\n" for _, blob in entries),
+    ).stdout
+    links = {}
+    offset = 0
+    for path, _ in entries:
+        header_end = blobs.index(b"\n", offset)
+        size = int(blobs[offset:header_end].split()[2])
+        start = header_end + 1
+        links[path] = blobs[start:start + size].decode("utf-8")
+        offset = start + size + 1
     return links
 
 
-def _dereference(source: Path, links: set[Path]) -> Path:
+def _placeholder_target(path: Path, links: dict[Path, str]) -> str | None:
+    """Return the link target if path is Git's text stand-in for a symlink.
+
+    A materialized copy (tools/materialize-symlinks.ps1) is a real file or
+    directory whose content differs from the target, so it is used as-is.
+    """
+    target = links.get(path.absolute())
+    if target is None or path.is_symlink() or not path.is_file():
+        return None
+    try:
+        content = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return None
+    return target if content.rstrip("\r\n") == target.rstrip("\r\n") else None
+
+
+def unresolved_link_placeholders() -> list[Path]:
+    """Tracked symlinks checked out as text stand-ins instead of real content."""
+    links = _git_symlinks()
+    return sorted(path for path in links if _placeholder_target(path, links))
+
+
+def _dereference(source: Path, links: dict[Path, str]) -> Path:
     seen = set()
-    while source.is_symlink() or source.absolute() in links:
+    while True:
+        if source.is_symlink():
+            target = source.readlink()
+        else:
+            placeholder = _placeholder_target(source, links)
+            if placeholder is None:
+                break
+            target = Path(placeholder)
         source = source.absolute()
         if source in seen:
             raise ValueError(f"Symlink cycle: {source}")
         seen.add(source)
-        target = (source.readlink() if source.is_symlink()
-                  else Path(source.read_text(encoding="utf-8")))
         source = Path(os.path.abspath(source.parent / target))
     if not source.exists():
         raise FileNotFoundError(f"Missing archive source or symlink target: {source}")
@@ -68,7 +112,7 @@ def _add_tree(
     archive: zipfile.ZipFile,
     source: Path,
     archive_root: Path = Path(),
-    links: set[Path] | None = None,
+    links: dict[Path, str] | None = None,
     overrides: set[Path] | None = None,
     ancestors: frozenset[Path] = frozenset(),
 ) -> None:

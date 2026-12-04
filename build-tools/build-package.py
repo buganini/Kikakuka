@@ -13,12 +13,26 @@ os.chdir(PKG_BASE)
 
 from kikakuka.kicad_cli import resolve_kicad_cli
 from tools.package_dependencies import check_dependencies
+from build_addon_archives import unresolved_link_placeholders
 
 kicad_cli, _ = resolve_kicad_cli()
 try:
     check_dependencies(kicad_cli)
 except RuntimeError as error:
     sys.exit(str(error))
+
+# Without Git symlink support these are text files holding the target path;
+# PyInstaller silently drops them (e.g. cadhoc.kicad_compat) and the app
+# fails at startup.
+placeholders = unresolved_link_placeholders()
+if placeholders:
+    sys.exit(
+        "Tracked symlinks are checked out as text placeholders and would be "
+        "missing from the build:\n"
+        + "\n".join(f"  {path.relative_to(PKG_BASE)}" for path in placeholders)
+        + "\nRun tools\\materialize-symlinks.ps1 (or enable Git symlinks) "
+        "and build again."
+    )
 if "--check-dependencies" in sys.argv[1:]:
     print("Build dependencies OK")
     sys.exit(0)
