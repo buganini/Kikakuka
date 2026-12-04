@@ -1,12 +1,18 @@
 # Next:
 * CADhoc
     * Rename the shared Instance Manager coordination library to CADhoc and add dedicated icon assets and Python API documentation
-    * Add a confirmation-protected **Close All** action for same-user KiCad and FreeCAD GUI instances
+    * Add a confirmation-protected **Close All FreeCAD/KiCad** action for same-user KiCad and FreeCAD GUI instances
+    * List running Fab Planner and Differ windows with their documents in Instance Manager, separating generic application registration from CAD file opening
 * Command Line
     * Allow `--killall` to optionally stop only FreeCAD or KiCad, accepting the application name case-insensitively
+    * Add `--new a.kkkk_fab` to start a blank FabPlan that saves to the given path without loading its existing content
 * Workspace Manager
     * Rename the **Add-ons** tab to **Integration**
+    * Start **New FabPlan** blank even when an existing file is chosen in the save dialog, and keep the Workspace Manager open after **Open FabPlan** #36
+* FabPlanner
+    * Place PCBs dropped onto the canvas at the drop position
 * FreekiCAD
+    * Show the finished stackup thickness in the PCB object's tree description
     * Prevent translucent substrate triangles from washing through outer copper in close perspective views using a constant viewport depth offset on the substrate, without changing stackup geometry or silkscreen rendering
     * Composite translucent solder mask after the substrate while preserving transparent triangle rendering, and separate outer copper from the substrate in viewport depth
     * Stabilize zero-thickness copper, solder mask, and silkscreen using outward surface orientation, constant polygon offsets, and a 5 µm camera-space silk correction during rendering; close views retain lettering and component occlusion without changing model dimensions
@@ -14,12 +20,14 @@
 * Differ
     * Draw the comparison cursor at the correct position in flipped board view
     * Preserve the visible board area and comparison cursor position when toggling **Flip Board View**
+    * Ask before also applying a dropped file to the empty opposite side
 * Gerber Conversion
     * Apply dark and clear polarity across strokes, flashes, regions, and aperture macros when converting Gerber layers
 * Source and packaging
     * Support both `python -m kikakuka` and `python kikakuka/` through the package entry point
     * Move Kikakuka runtime modules and the maintained `pcb_tools` submodule under `kikakuka/`
     * Group build scripts under `build-tools/` and screenshots and recording scripts under `demo/`
+    * Require QPUIQ 1.11 for portable drag-and-drop events and structured file dialog filters
 
 # 8.3.4:
 * Add-on Management
