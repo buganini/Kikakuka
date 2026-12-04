@@ -82,6 +82,9 @@ if inputs:
         print("  # Load file (.kkkk, .kkkk_fab, or legacy .kikit_pnl)")
         print(f"  {sys.argv[0]} a.kkkk_fab")
         print()
+        print("  # Start a blank FabPlan that saves to a.kkkk_fab, ignoring any existing content")
+        print(f"  {sys.argv[0]} --new a.kkkk_fab")
+        print()
         print("  # Headless export for panelization or build variants")
         print(f"  {sys.argv[0]} a.kkkk_fab out.kicad_pcb")
         print()
@@ -103,6 +106,14 @@ if inputs:
         print(f"KiKit {kikit.__version__}")
         print(f"Shapely {shapely.__version__}")
         print(f"PUI {PUI.__version__} ({PUI_BACKEND})")
+    elif inputs[0] == "--new":
+        if len(inputs) != 2 or not inputs[1].lower().endswith(PNL_SUFFIX):
+            print(f"Usage: {sys.argv[0]} --new a{PNL_SUFFIX}", file=sys.stderr)
+            sys.exit(2)
+        ui = PanelizerUI()
+        ui.state.target_path = os.path.realpath(inputs[1])
+        ui.build()
+        ui.run()
     elif all([input.endswith(WORKSPACE_SUFFIX) for input in inputs]):
         ui = MainUI(inputs)
         ui.run()

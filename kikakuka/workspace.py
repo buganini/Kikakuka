@@ -554,7 +554,7 @@ class WorkspaceUI(PUIView):
                 populateWorkspace(self.state.workspace, self.state.root)
                 self.saveFile()
                 self.state()
-            self.openPanelizer(filepath)
+            self.openPanelizer(filepath, new=True)
 
     def openFile(self, path, bring_to_front=False):
         if (path.lower().endswith(KICAD_PROJECT_SUFFIX)
@@ -615,8 +615,8 @@ class WorkspaceUI(PUIView):
     def openFolder(self, location):
         open_folder(location)
 
-    def openPanelizer(self, filepath):
-        self.main.openPanelizer(filepath)
+    def openPanelizer(self, filepath, new=False):
+        self.main.openPanelizer(filepath, new=new)
 
     def openFreeCAD(self, filepath):
         Thread(target=self._openFreeCAD, args=[filepath], daemon=True).start()
@@ -1087,7 +1087,7 @@ class MainUI(DesktopApplication):
         if filepath:
             if not filepath.endswith(".kkkk_fab"):
                 filepath = filepath + ".kkkk_fab"
-            self.openPanelizer(filepath)
+            self.openPanelizer(filepath, new=True)
 
     def openPanelizationAndClose(self):
         filepath = OpenFile("Open FabPlan", types={"Kikakuka FabPlan": ["kkkk_fab", "kikit_pnl"]})
@@ -1095,10 +1095,10 @@ class MainUI(DesktopApplication):
             self.openPanelizer(filepath)
             self.quit()
 
-    def openPanelizer(self, filepath):
-        Thread(target=self._openPanelizer, args=[filepath], daemon=True).start()
+    def openPanelizer(self, filepath, new=False):
+        Thread(target=self._openPanelizer, args=[filepath, new], daemon=True).start()
 
-    def _openPanelizer(self, filepath):
+    def _openPanelizer(self, filepath, new=False):
         from kikakuka.instance_tools import activate_or_open_file
 
         filepath = os.path.normcase(
@@ -1110,7 +1110,7 @@ class MainUI(DesktopApplication):
         launched = {}
 
         def opener(path):
-            process = subprocess.Popen([*ARGV0, path], **kwargs)
+            process = subprocess.Popen([*ARGV0, *(["--new"] if new else []), path], **kwargs)
             launched["process"] = process
             return process.pid
 
