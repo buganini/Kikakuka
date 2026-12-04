@@ -939,7 +939,7 @@ class MainUI(DesktopApplication):
                     Button("New Workspace").click(lambda e: self.newWorkspace())
                     Button("Open Workspace").click(lambda e: self.openWorkspace())
                     Button("New FabPlan").click(lambda e: self.newPanelization())
-                    Button("Open FabPlan").click(lambda e: self.openPanelizationAndClose())
+                    Button("Open FabPlan").click(lambda e: self.openPanelization())
                     Spacer()
                     Button("Differ").click(lambda e: self.openDiffer())
 
@@ -1089,11 +1089,10 @@ class MainUI(DesktopApplication):
                 filepath = filepath + ".kkkk_fab"
             self.openPanelizer(filepath, new=True)
 
-    def openPanelizationAndClose(self):
+    def openPanelization(self):
         filepath = OpenFile("Open FabPlan", types={"Kikakuka FabPlan": ["kkkk_fab", "kikit_pnl"]})
         if filepath:
             self.openPanelizer(filepath)
-            self.quit()
 
     def openPanelizer(self, filepath, new=False):
         Thread(target=self._openPanelizer, args=[filepath, new], daemon=True).start()
