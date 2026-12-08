@@ -2483,7 +2483,7 @@ class PanelizerUI(DesktopApplication):
             horizontalOffset = self.state.frame_tooling_horizontal_offset * self.unit
             verticalOffset = self.state.frame_tooling_vertical_offset * self.unit
             holeCount = 4
-            diameter = self.state.frame_tooling_holes * self.unit
+            diameter = self.state.frame_tooling_diameter * self.unit
             solderMaskDiameter = self.state.frame_tooling_solder_mask_opening_diameter * self.unit
             for i, pos in enumerate(panel.panelCorners(horizontalOffset, verticalOffset)[:holeCount]):
                 footprint = pcbnew.FootprintLoad(kikit.common.KIKIT_LIB, "NPTH")
