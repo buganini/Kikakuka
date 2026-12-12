@@ -1,3 +1,9 @@
+# 8.4.2:
+* FabPlanner
+    * Export frame tooling holes with the configured diameter instead of always 1 mm #37
+* Source and packaging
+    * Package Windows builds from checkouts without Git symlink support: add-on archives follow Git's symlink placeholders or use materialized copies, and the application build stops with instructions instead of silently omitting modules such as `cadhoc.kicad_compat`
+
 # 8.4.1:
 * Source and packaging
     * Require kicad-python 0.9.3 or later in the 0.9 release series for Kikakuka and the KiCad plugin
